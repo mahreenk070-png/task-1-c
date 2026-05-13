@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LinguaFlow — Language Learning</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<!-- ====== HEADER ====== -->
+<header>
+  <div class="logo">
+    <span class="logo-dot"></span>
+    LinguaFlow
+  </div>
+  <div class="xp-bar">
+    <span class="streak" id="streak-display">🔥 1</span>
+    <div class="xp-pill" id="xp-display">0 XP</div>
+  </div>
+</header>
+
+<!-- ====== SHELL ====== -->
+<div class="app-shell">
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar">
+    <div class="sidebar-label">Menu</div>
+    <button class="nav-btn active" data-page="home">
+      <span class="icon">🏠</span> Home
+    </button>
+    <button class="nav-btn" data-page="lessons">
+      <span class="icon">📚</span> Lessons
+    </button>
+    <button class="nav-btn" data-page="flashcard">
+      <span class="icon">🃏</span> Flashcards
+    </button>
+    <button class="nav-btn" data-page="quiz">
+      <span class="icon">🎯</span> Quiz
+    </button>
+  </nav>
+
+  <!-- MAIN -->
+  <main>
+
+    <!-- ======= HOME ======= -->
+    <div id="page-home" class="page active">
+      <div class="welcome-banner">
+        <h2>Welcome back! 👋</h2>
+        <p>Pick up where you left off — your streak is running!</p>
+        <div style="margin-top:0.75rem; font-size:0.85rem; color:var(--accent);" id="progress-pct">0% complete</div>
+      </div>
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-val" id="stat-xp">0</div>
+          <div class="stat-lbl">Total XP</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="stat-done">0</div>
+          <div class="stat-lbl">Lessons Done</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="stat-streak">1🔥</div>
+          <div class="stat-lbl">Day Streak</div>
+        </div>
+      </div>
+      <div class="section-title">Quick Start</div>
+      <div class="section-sub">Jump into a lesson to start learning.</div>
+      <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="showPage('lessons'); renderLanguages(); renderLessons();">Browse Lessons</button>
+        <button class="btn btn-ghost" onclick="showPage('flashcard');">Practice Flashcards</button>
+        <button class="btn btn-ghost" onclick="showPage('quiz');">Take a Quiz</button>
+      </div>
+    </div>
+
+    <!-- ======= LESSONS ======= -->
+    <div id="page-lessons" class="page">
+      <div class="section-title">Choose a Language</div>
+      <div class="section-sub">Select a language and a topic to start learning.</div>
+      <div class="lang-grid" id="lang-grid"></div>
+      <div class="section-title" style="font-size:1.4rem; margin-top:1rem;">Topics</div>
+      <div class="lessons-grid" id="lessons-grid"></div>
+    </div>
+
+    <!-- ======= FLASHCARD ======= -->
+    <div id="page-flashcard" class="page">
+      <div style="margin-bottom:1.5rem; display:flex; align-items:center; gap:1rem;">
+        <button class="btn btn-outline" onclick="showPage('lessons'); renderLessons();">← Back</button>
+        <span id="fc-lesson-title" style="color:var(--muted); font-size:0.9rem;"></span>
+      </div>
+      <div class="flashcard-area">
+        <div class="fc-progress">
+          <div class="fc-progress-track">
+            <div class="fc-progress-fill" id="fc-fill" style="width:0%"></div>
+          </div>
+          <span class="fc-count" id="fc-count">1 / 6</span>
+        </div>
+        <div class="flashcard" id="flashcard">
+          <div class="fc-hint">Select a lesson to start</div>
+          <div class="fc-word" style="font-size:1.5rem;color:var(--muted)">← Choose a lesson</div>
+        </div>
+        <div class="fc-controls">
+          <button class="btn btn-outline" id="fc-btn-skip">Skip</button>
+          <button class="btn btn-ghost" id="fc-btn-reveal">Reveal</button>
+          <button class="btn btn-primary" id="fc-btn-next" style="display:none">Next →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======= QUIZ ======= -->
+    <div id="page-quiz" class="page">
+      <div style="margin-bottom:1.5rem; display:flex; align-items:center; gap:1rem;">
+        <button class="btn btn-outline" onclick="showPage('lessons'); renderLessons();">← Back</button>
+        <span style="color:var(--muted); font-size:0.9rem;">Quiz Time 🎯</span>
+      </div>
+      <div class="quiz-wrap">
+        <div class="fc-progress" style="margin-bottom:1.5rem;">
+          <div class="fc-progress-track">
+            <div class="fc-progress-fill" id="fc-fill-quiz" style="width:0%"></div>
+          </div>
+          <span class="fc-count" id="fc-count-quiz">1 / 6</span>
+        </div>
+        <div class="quiz-card">
+          <div class="quiz-question-label" id="quiz-num">Question 1 of 6</div>
+          <div class="quiz-question" id="quiz-question">—</div>
+          <div class="quiz-sub" id="quiz-pron"></div>
+          <div class="quiz-options" id="quiz-options"></div>
+          <div class="quiz-feedback" id="quiz-feedback"></div>
+          <button class="btn btn-primary quiz-next" id="quiz-next">Next →</button>
+        </div>
+        <div style="margin-top:1rem; text-align:center;">
+          <button class="btn btn-ghost" onclick="if(state.lesson){ startQuiz(); }">
+            🔄 Restart Quiz
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======= RESULTS ======= -->
+    <div id="page-result" class="page">
+      <div style="margin-bottom:1.5rem;">
+        <button class="btn btn-outline" onclick="showPage('lessons'); renderLessons();">← Lessons</button>
+      </div>
+      <div class="result-box">
+        <div style="font-size:0.8rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.1em; margin-bottom:0.5rem;">Quiz Complete!</div>
+        <div class="result-score" id="result-score">6/6</div>
+        <div class="result-label" id="result-pct">100% correct</div>
+        <div class="result-stars" id="result-stars">⭐⭐⭐</div>
+        <div class="result-msg" id="result-msg">Perfect!</div>
+        <div style="display:flex; gap:0.75rem; justify-content:center; flex-wrap:wrap;">
+          <button class="btn btn-primary" id="btn-retry">🔄 Retry Quiz</button>
+          <button class="btn btn-ghost" id="btn-lessons">📚 More Lessons</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
